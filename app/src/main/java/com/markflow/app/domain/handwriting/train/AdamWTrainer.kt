@@ -12,10 +12,10 @@ import kotlin.math.sqrt
 import kotlin.random.Random
 
 data class TrainConfig(
-    val epochs: Int = 28,
+    val epochs: Int = 32,
     val batchSize: Int = 16,
-    val learningRate: Float = 4e-3f,
-    val minLearningRate: Float = 4e-4f,
+    val learningRate: Float = 6e-3f,
+    val minLearningRate: Float = 5e-4f,
     val weightDecay: Float = 1e-4f,
     val smoothnessWeight: Float = 0.08f,
     val cornerWeight: Float = 0.6f,
