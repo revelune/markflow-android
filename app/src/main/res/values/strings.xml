@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">MarkFlow</string>
+    <string name="tile_overlay_label">MarkFlow 悬浮批注</string>
+    <string name="notification_channel_name">悬浮讲解批注服务</string>
+    <string name="notification_channel_desc">保持全局悬浮画笔与激光轨迹处于活跃状态</string>
+    <string name="notification_title">MarkFlow 悬浮批注已就绪</string>
+    <string name="notification_text_annotating">当前正在标注屏幕 · 点击悬浮胶囊可切换穿透浏览</string>
+    <string name="notification_text_passthrough">当前为穿透浏览模式 · 点击悬浮胶囊立即划线</string>
+    <string name="notification_action_toggle">切换标注/穿透</string>
+    <string name="notification_action_stop">退出悬浮</string>
+</resources>
