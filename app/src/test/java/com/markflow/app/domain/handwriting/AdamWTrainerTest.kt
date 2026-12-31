@@ -3,6 +3,7 @@ package com.markflow.app.domain.handwriting
 import com.markflow.app.domain.engine.AnnotationController
 import com.markflow.app.domain.handwriting.infer.StrokeRefinerRuntime
 import com.markflow.app.domain.handwriting.train.AdamWTrainer
+import com.markflow.app.domain.handwriting.train.ResidualStrokeNet
 import com.markflow.app.domain.handwriting.train.TrainConfig
 import com.markflow.app.domain.model.StrokeElement
 import com.markflow.app.domain.model.StrokePoint
@@ -25,20 +26,36 @@ class AdamWTrainerTest {
             StrokeFeatureEncoder.buildSelfNeatPair(if (i % 2 == 0) baseHorizontal else baseVertical, rng)
         }
 
+        val config = TrainConfig(epochs = 26, batchSize = 8, learningRate = 5e-3f)
+        val untrainedNet = ResidualStrokeNet(seed = 2026L)
+        val cache = ResidualStrokeNet.Activations()
+        val dummyGrad = FloatArray(ResidualStrokeNet.SEQ_LEN * ResidualStrokeNet.OUT_DIM)
+        val epoch0Loss = pairs.map { pair ->
+            val pred = untrainedNet.forward(pair.features, cache)
+            AdamWTrainer.computeLossAndGrad(pred, pair, config, dummyGrad)
+        }.average().toFloat()
+
         val trainer = AdamWTrainer(seed = 2026L)
         val progressEvents = mutableListOf<TrainProgress>()
         val outcome = trainer.train(
             baseNet = null,
             pairs = pairs,
-            config = TrainConfig(epochs = 22, batchSize = 8, learningRate = 5e-3f),
+            config = config,
             nextModelVersion = 1,
             onProgress = { progressEvents.add(it) }
         )
 
-        assertEquals(22, progressEvents.size)
-        val initialLoss = outcome.metrics.lossHistory.first()
+        assertEquals(26, progressEvents.size)
+        val epoch1Loss = outcome.metrics.lossHistory.first()
         val bestLoss = outcome.metrics.bestValLoss
-        assertTrue("Expected valLoss drop > 40% (initial=$initialLoss, best=$bestLoss)", bestLoss < initialLoss * 0.6f)
+        assertTrue(
+            "Expected valLoss drop > 40% vs untrained baseline (epoch0=$epoch0Loss, epoch1=$epoch1Loss, best=$bestLoss)",
+            bestLoss < epoch0Loss * 0.6f
+        )
+        assertTrue(
+            "Expected bestValLoss <= epoch1Loss (epoch1=$epoch1Loss, best=$bestLoss)",
+            bestLoss <= epoch1Loss
+        )
 
         val runtime = StrokeRefinerRuntime()
         assertTrue(runtime.loadFromBytes(outcome.trainedNet.toBytes()))

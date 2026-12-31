@@ -104,14 +104,14 @@ def main() -> None:
     model.load_state_dict(clean_sd, strict=True)
     model.eval()
 
-    # Build a synthetic multi-point horizontal stroke with partial boolean mask to test padding handling.
+    # Build a synthetic horizontal stroke matching exact preprocessing.rs normalization (y_norm=0 for flat line).
     test_x = torch.zeros(1, FIXED_SEQ_LEN, 5, dtype=torch.float32)
     test_mask = torch.zeros(1, FIXED_SEQ_LEN, dtype=torch.bool)
     n_valid = 24
     for i in range(n_valid):
         t = i / (n_valid - 1)
         test_x[0, i, 0] = t
-        test_x[0, i, 1] = 0.5
+        test_x[0, i, 1] = 0.0
         test_x[0, i, 2] = 0.0 if i == 0 else (1.0 / (n_valid - 1))
         test_x[0, i, 3] = 0.0
         test_x[0, i, 4] = 0.0 if i == n_valid - 1 else 1.0
